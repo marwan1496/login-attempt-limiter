@@ -1,0 +1,11 @@
+.lalim-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:20px 0;max-width:900px}
+.lalim-stat{display:flex;flex-direction:column;gap:2px;padding:16px 20px;background:#fff;border:1px solid #c3c4c7;border-radius:4px}
+.lalim-stat.is-alert{border-left:4px solid #d63638}
+.lalim-num{font-size:28px;font-weight:600;line-height:1.2;color:#1d2327}
+.lalim-label{color:#50575e}
+.lalim-card{max-width:900px;margin:0 0 20px;padding:4px 24px 12px;background:#fff;border:1px solid #c3c4c7;border-radius:4px}
+.lalim-card h2{margin:16px 0 8px;font-size:15px}
+.lalim-card form{display:inline}
+.lalim-empty{color:#646970}
+.lalim-actions{text-align:right}
+.lalim-actions form{margin:0}
