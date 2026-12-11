@@ -40,7 +40,7 @@ class LALIM_Database {
 	public static function install() {
 		global $wpdb;
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
-		$table   = self::table();
+		$table   = esc_sql( self::table() );
 		$charset = $wpdb->get_charset_collate();
 		dbDelta(
 			"CREATE TABLE {$table} (
@@ -88,7 +88,7 @@ class LALIM_Database {
 	 */
 	public static function lock_remaining( $ip ) {
 		global $wpdb;
-		$table = self::table();
+		$table = esc_sql( self::table() );
 		$until = (int) $wpdb->get_var( $wpdb->prepare( "SELECT locked_until FROM {$table} WHERE ip = %s", $ip ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is internal.
 		return max( 0, $until - time() );
 	}
@@ -101,7 +101,7 @@ class LALIM_Database {
 	 */
 	public static function record_failure( $ip ) {
 		global $wpdb;
-		$table    = self::table();
+		$table    = esc_sql( self::table() );
 		$settings = LALIM_Settings::all();
 		$now      = time();
 
@@ -138,7 +138,8 @@ class LALIM_Database {
 	 */
 	public static function reset_all_locks() {
 		global $wpdb;
-		$wpdb->query( 'DELETE FROM ' . self::table() . ' WHERE locked_until > 0' ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- No user input.
+		$table = esc_sql( self::table() );
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE locked_until > %d", 0 ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 
 	/**
@@ -149,7 +150,7 @@ class LALIM_Database {
 	 */
 	public static function locked( $limit = 100 ) {
 		global $wpdb;
-		$table = self::table();
+		$table = esc_sql( self::table() );
 		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT ip, attempts, locked_until FROM {$table} WHERE locked_until > %d ORDER BY locked_until DESC LIMIT %d", time(), $limit ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 
@@ -160,7 +161,7 @@ class LALIM_Database {
 	 */
 	public static function stats() {
 		global $wpdb;
-		$table = self::table();
+		$table = esc_sql( self::table() );
 		$now   = time();
 		$day   = $now - DAY_IN_SECONDS;
 		return array(
@@ -177,7 +178,7 @@ class LALIM_Database {
 	 */
 	public static function purge() {
 		global $wpdb;
-		$table    = self::table();
+		$table    = esc_sql( self::table() );
 		$settings = LALIM_Settings::all();
 		$now      = time();
 		$cutoff   = $now - max( DAY_IN_SECONDS, $settings['window_minutes'] * MINUTE_IN_SECONDS );
